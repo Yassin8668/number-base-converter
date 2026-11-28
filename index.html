@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مبدل و تمرین دستگاه‌های عددی — مبناهای ۲، ۸، ۱۰ و ۱۶</title>
+<meta name="description" content="تمرین تعاملی تبدیل عدد بین مبناهای دودویی، هشت‌هشتی، دهدهی و شانزده‌شانزدهی؛ با چالش تصادفی، حالت زمان‌دار، رکورد شخصی و آموزش قدم‌به‌قدم.">
+<style>
+  :root{
+    --bg:#111214; --surface:#1a1b1e; --surface2:#222327; --border:#2e2f33;
+    --text:#e9e7e2; --muted:#9d9a93; --accent:#9db89a; --accent-dim:#2a332a;
+    --danger:#c0857d; --ok:#9db89a; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:Vazirmatn,Tahoma,"Segoe UI",system-ui,sans-serif;line-height:1.8}
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 64px}
+  header{text-align:center;padding:28px 0 8px}
+  header h1{font-size:1.7rem;margin:0 0 6px;font-weight:700}
+  header p{color:var(--muted);margin:0;font-size:.95rem}
+  .bases-line{margin-top:12px;color:var(--muted);font-size:.85rem;letter-spacing:.5px}
+  .bases-line b{color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;display:inline-block}
+  nav.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:22px 0}
+  nav.tabs button{background:var(--surface);color:var(--muted);border:1px solid var(--border);
+    padding:9px 18px;border-radius:999px;cursor:pointer;font:inherit;font-size:.92rem}
+  nav.tabs button.active{color:var(--text);border-color:var(--accent);background:var(--accent-dim)}
+  section.panel{display:none;background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:22px 18px}
+  section.panel.active{display:block}
+  section.panel h2{margin:0 0 6px;font-size:1.2rem}
+  section.panel .lead{color:var(--muted);margin:0 0 18px;font-size:.93rem}
+  label{display:block;font-size:.88rem;color:var(--muted);margin:12px 0 5px}
+  select,input[type=text]{width:100%;background:var(--surface2);color:var(--text);
+    border:1px solid var(--border);border-radius:10px;padding:11px 12px;font:inherit;font-size:1rem}
+  input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+  input[type=text].fa-input{font-family:inherit;direction:rtl;text-align:right}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  .btn{background:var(--accent-dim);color:var(--text);border:1px solid var(--accent);
+    padding:11px 20px;border-radius:10px;cursor:pointer;font:inherit;font-size:.95rem}
+  .btn.ghost{background:transparent;border-color:var(--border);color:var(--muted)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .question{background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+    padding:18px;text-align:center;margin:16px 0}
+  .question .q-label{color:var(--muted);font-size:.88rem}
+  .question .q-num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;
+    font-size:2rem;font-weight:700;letter-spacing:2px;margin:6px 0;word-break:break-all}
+  .question .q-arrow{color:var(--muted);font-size:.92rem}
+  .feedback{min-height:1.8em;margin-top:12px;font-size:.95rem}
+  .feedback.ok{color:var(--ok)}
+  .feedback.bad{color:var(--danger)}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stat{flex:1;min-width:100px;background:var(--surface2);border:1px solid var(--border);
+    border-radius:10px;padding:10px;text-align:center}
+  .stat .v{font-size:1.3rem;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .stat .k{color:var(--muted);font-size:.8rem}
+  .timer{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2rem;text-align:center;direction:ltr}
+  .timer.low{color:var(--danger)}
+  .outputs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  @media(max-width:560px){.outputs{grid-template-columns:1fr}}
+  .out{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+  .out .k{color:var(--muted);font-size:.83rem}
+  .out .v{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;
+    font-size:1.15rem;word-break:break-all}
+  .error{color:var(--danger);font-size:.9rem;min-height:1.6em;margin-top:8px}
+  .learn h3{margin:22px 0 6px;font-size:1.05rem}
+  .learn h3:first-of-type{margin-top:4px}
+  .learn p{color:#cfccc5;margin:6px 0}
+  .learn .ex{background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+    padding:12px 16px;margin:10px 0;font-size:.94rem}
+  .learn .ex .mono, .mono{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;
+    display:inline-block;text-align:left}
+  .learn ol,.learn ul{padding-right:20px;color:#cfccc5}
+  .learn table{border-collapse:collapse;margin:10px 0;direction:ltr}
+  .learn td,.learn th{border:1px solid var(--border);padding:5px 12px;text-align:center;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem}
+  .learn th{color:var(--muted);font-family:inherit}
+  footer{text-align:center;color:var(--muted);font-size:.83rem;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>تمرین دستگاه‌های عددی</h1>
+    <p>تبدیل عدد بین مبناها را با انجام‌دادن یاد بگیر؛ نه فقط با دیدن جواب آماده.</p>
+    <div class="bases-line">
+      <b>Binary (2)</b> · <b>Octal (8)</b> · <b>Decimal (10)</b> · <b>Hexadecimal (16)</b>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="practice" class="active">تمرین تصادفی</button>
+    <button data-tab="timed">چالش زمان‌دار و رکوردها</button>
+    <button data-tab="learn">آموزش تبدیل</button>
+    <button data-tab="converter">مبدل مستقیم</button>
+  </nav>
+
+  <!-- ۱) تمرین تصادفی -->
+  <section class="panel active" id="tab-practice">
+    <h2>تمرین تصادفی</h2>
+    <p class="lead">یک عدد تصادفی می‌آید؛ تو باید خودت تبدیلش کنی. جواب را بنویس و بعد چک کن.</p>
+    <div class="row">
+      <div>
+        <label for="p-diff">سطح دشواری</label>
+        <select id="p-diff">
+          <option value="easy">آسان — عددهای کوچک (۰ تا ۱۵)</option>
+          <option value="medium" selected>متوسط — ۰ تا ۲۵۵</option>
+          <option value="hard">سخت — ۰ تا ۴۰۹۵</option>
+          <option value="expert">حرفه‌ای — ۰ تا ۶۵۵۳۵</option>
+        </select>
+      </div>
+      <div>
+        <label for="p-mode">جهت تبدیل</label>
+        <select id="p-mode">
+          <option value="random" selected>تصادفی</option>
+          <option value="10-2">دهدهی ← دودویی</option>
+          <option value="2-10">دودویی ← دهدهی</option>
+          <option value="10-16">دهدهی ← شانزدهی</option>
+          <option value="16-10">شانزدهی ← دهدهی</option>
+          <option value="2-8">دودویی ← هشت‌هشتی</option>
+          <option value="2-16">دودویی ← شانزدهی</option>
+          <option value="8-10">هشت‌هشتی ← دهدهی</option>
+          <option value="16-2">شانزدهی ← دودویی</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="question">
+      <div class="q-label" id="p-from-label">این عدد را تبدیل کن:</div>
+      <div class="q-num" id="p-num">—</div>
+      <div class="q-arrow" id="p-arrow"></div>
+    </div>
+
+    <label for="p-answer">جواب تو</label>
+    <input type="text" id="p-answer" placeholder="مثلاً 1011" autocomplete="off" spellcheck="false">
+    <div class="btn-row">
+      <button class="btn" id="p-check">بررسی جواب</button>
+      <button class="btn ghost" id="p-new">سؤال جدید</button>
+      <button class="btn ghost" id="p-reveal">نمایش جواب درست</button>
+    </div>
+    <div class="feedback" id="p-feedback"></div>
+
+    <div class="stats">
+      <div class="stat"><div class="v" id="p-score">0</div><div class="k">امتیاز این نشست</div></div>
+      <div class="stat"><div class="v" id="p-streak">0</div><div class="k">رشته‌ی درست پیاپی</div></div>
+      <div class="stat"><div class="v" id="p-best-streak">0</div><div class="k">بهترین رشته (رکورد)</div></div>
+      <div class="stat"><div class="v" id="p-total">0</div><div class="k">مجموع درست‌ها (همه‌ی زمان‌ها)</div></div>
+    </div>
+  </section>
+
+  <!-- ۲) چالش زمان‌دار و رکوردها -->
+  <section class="panel" id="tab-timed">
+    <h2>چالش زمان‌دار — ۶۰ ثانیه</h2>
+    <p class="lead">در ۶۰ ثانیه هرچقدر می‌توانی تبدیل درست انجام بده. رکوردت روی همین دستگاه ذخیره می‌شود تا دفعه‌ی بعد با خودت رقابت کنی.</p>
+    <div class="timer" id="t-timer">60</div>
+    <div class="question">
+      <div class="q-label">تبدیل کن:</div>
+      <div class="q-num" id="t-num">—</div>
+      <div class="q-arrow" id="t-arrow">برای شروع، دکمه‌ی شروع را بزن</div>
+    </div>
+    <label for="t-answer">جواب تو</label>
+    <input type="text" id="t-answer" placeholder="جواب را بنویس و Enter بزن" autocomplete="off" spellcheck="false" disabled>
+    <div class="btn-row">
+      <button class="btn" id="t-start">شروع چالش</button>
+      <button class="btn ghost" id="t-check" disabled>بررسی</button>
+    </div>
+    <div class="feedback" id="t-feedback"></div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="t-correct">0</div><div class="k">درست در این دور</div></div>
+      <div class="stat"><div class="v" id="t-wrong">0</div><div class="k">غلط در این دور</div></div>
+      <div class="stat"><div class="v" id="t-best">0</div><div class="k">رکورد شخصی (۶۰ ثانیه)</div></div>
+      <div class="stat"><div class="v" id="t-rounds">0</div><div class="k">دورهای بازی‌شده</div></div>
+    </div>
+  </section>
+
+  <!-- ۳) آموزش -->
+  <section class="panel learn" id="tab-learn">
+    <h2>آموزش تبدیل — قدم‌به‌قدم</h2>
+    <p class="lead">ایده‌ی همه‌ی تبدیل‌ها یکی است: هر مبنا فقط یک «روش شمردن» دیگر است. عدد همان است؛ فقط لباسش عوض می‌شود.</p>
+
+    <h3>ایده‌ی اصلی: ارزش مکانی</h3>
+    <p>در هر مبنا، هر رقم به اندازه‌ی «مبنا به توانِ جایگاهش» می‌ارزد. در دهدهی با این کار را از بچگی بلدی: عدد <span class="mono">347</span> یعنی <span class="mono">3×100 + 4×10 + 7×1</span>. در دودویی هم دقیقاً همان است، فقط توان‌های ۲ به‌جای توان‌های ۱۰ می‌نشینند.</p>
+
+    <h3>دودویی ← دهدهی (با وزن جایگاه‌ها)</h3>
+    <p>هر بیت را در ۲ به توان جایگاهش (از راست، شروع از ۰) ضرب کن و جمع بزن. مثال: <span class="mono">1101₂</span></p>
+    <div class="ex">
+      <table>
+        <tr><th>بیت</th><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+        <tr><th>وزن</th><td>2³=8</td><td>2²=4</td><td>2¹=2</td><td>2⁰=1</td></tr>
+      </table>
+      <span class="mono">1×8 + 1×4 + 0×2 + 1×1 = 13</span> &nbsp;← پس <span class="mono">1101₂ = 13₁₀</span>
+    </div>
+
+    <h3>دهدهی ← دودویی (تقسیم‌های پیاپی بر ۲)</h3>
+    <p>عدد را مدام بر ۲ تقسیم کن و باقی‌مانده‌ها را نگه دار؛ در پایان باقی‌مانده‌ها را از آخر به اول بخوان. مثال: <span class="mono">13₁₀</span></p>
+    <div class="ex">
+      <span class="mono">13 ÷ 2 = 6</span> باقی‌مانده <span class="mono">1</span><br>
+      <span class="mono">6 ÷ 2 = 3</span> باقی‌مانده <span class="mono">0</span><br>
+      <span class="mono">3 ÷ 2 = 1</span> باقی‌مانده <span class="mono">1</span><br>
+      <span class="mono">1 ÷ 2 = 0</span> باقی‌مانده <span class="mono">1</span><br>
+      خواندن از پایین به بالا: <span class="mono">1101</span> ← همان جواب مثال قبل.
+    </div>
+    <p>همین روش برای مبنای ۸ و ۱۶ هم کار می‌کند؛ فقط به‌جای ۲، بر ۸ یا ۱۶ تقسیم می‌کنی. در مبنای ۱۶ باقی‌مانده‌های ۱۰ تا ۱۵ را با حروف می‌نویسیم: <span class="mono">A=10, B=11, C=12, D=13, E=14, F=15</span>.</p>
+
+    <h3>میان‌بر طلایی: گروه‌بندی (دودویی ↔ هشت‌هشتی و شانزدهی)</h3>
+    <p>چون ۸ یعنی ۲³ و ۱۶ یعنی ۲⁴، هر رقم هشت‌هشتی دقیقاً برابر ۳ بیت و هر رقم شانزدهی دقیقاً برابر ۴ بیت است. پس لازم نیست از دهدهی رد شوی:</p>
+    <ul>
+      <li>دودویی ← هشت‌هشتی: بیت‌ها را از راست سه‌تا سه‌تا جدا کن، هر گروه را جدا به دهدهی برگردان.</li>
+      <li>دودویی ← شانزدهی: همین کار با گروه‌های چهارتایی.</li>
+      <li>برعکسش هم هر رقم را به ۳ یا ۴ بیت تبدیل و کنار هم بچین.</li>
+    </ul>
+    <div class="ex">
+      <span class="mono">101111₂</span> → گروه‌های سه‌تایی: <span class="mono">101 | 111</span> → <span class="mono">5 | 7</span> → <span class="mono">57₈</span><br>
+      <span class="mono">101111₂</span> → گروه‌های چهارتایی: <span class="mono">0010 | 1111</span> → <span class="mono">2 | F</span> → <span class="mono">2F₁₆</span>
+    </div>
+
+    <h3>تبدیل بین هر دو مبنای دلخواه</h3>
+    <p>قاعده‌ی کلی: اول با «وزن جایگاه‌ها» عدد را به دهدهی ببر، بعد با «تقسیم‌های پیاپی» از دهدهی به مبنای مقصد. و اگر یکی از دو طرف دودویی و دیگری ۸ یا ۱۶ بود، از میان‌بر گروه‌بندی استفاده کن.</p>
+    <p>حالا برگرد به بخش تمرین و همین روش‌ها را روی عددهای تصادفی امتحان کن؛ یادگیری واقعی همان‌جاست.</p>
+  </section>
+
+  <!-- ۴) مبدل مستقیم -->
+  <section class="panel" id="tab-converter">
+    <h2>مبدل مستقیم</h2>
+    <p class="lead">عدد را در هر مبنایی بنویس؛ همان لحظه معادلش در هر چهار مبنا نمایش داده می‌شود. این بخش برای چک‌کردن و کار سریع است — برای یادگرفتن، بخش تمرین را دست‌کم نگیر.</p>
+    <div class="row">
+      <div>
+        <label for="c-base">مبنای عدد ورودی</label>
+        <select id="c-base">
+          <option value="2">دودویی (۲)</option>
+          <option value="8">هشت‌هشتی (۸)</option>
+          <option value="10" selected>دهدهی (۱۰)</option>
+          <option value="16">شانزدهی (۱۶)</option>
+        </select>
+      </div>
+      <div>
+        <label for="c-input">عدد</label>
+        <input type="text" id="c-input" placeholder="مثلاً 255" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <div class="error" id="c-error"></div>
+    <div class="outputs">
+      <div class="out"><div class="k">دودویی — مبنای ۲</div><div class="v" id="c-out-2">—</div></div>
+      <div class="out"><div class="k">هشت‌هشتی — مبنای ۸</div><div class="v" id="c-out-8">—</div></div>
+      <div class="out"><div class="k">دهدهی — مبنای ۱۰</div><div class="v" id="c-out-10">—</div></div>
+      <div class="out"><div class="k">شانزدهی — مبنای ۱۶</div><div class="v" id="c-out-16">—</div></div>
+    </div>
+  </section>
+
+  <footer>رکوردها فقط روی همین مرورگر و همین دستگاه ذخیره می‌شوند (localStorage)؛ هیچ داده‌ای جایی ارسال نمی‌شود.</footer>
+</div>
+
+<script>
+"use strict";
+// CORE-START — منطق خالص تبدیل (بدون وابستگی به DOM؛ برای تست جدا شده است)
+const DIGIT_CHARS = "0123456789ABCDEF";
+const ALLOWED = { 2: "01", 8: "01234567", 10: "0123456789", 16: "0123456789ABCDEFabcdef" };
+
+function normalizeInput(str) {
+  let s = String(str).trim().replace(/\s+/g, "").toUpperCase();
+  if (s.startsWith("0X")) s = s.slice(2);
+  else if (s.startsWith("0B")) s = s.slice(2);
+  else if (s.startsWith("0O")) s = s.slice(2);
+  return s;
+}
+function isValidForBase(str, base) {
+  const s = normalizeInput(str);
+  if (!s) return false;
+  const allowed = ALLOWED[base];
+  for (const ch of s) if (!allowed.toUpperCase().includes(ch)) return false;
+  return true;
+}
+function parseValue(str, base) {
+  const s = normalizeInput(str);
+  if (!isValidForBase(s, base)) return null;
+  let v = 0n;
+  const b = BigInt(base);
+  for (const ch of s) v = v * b + BigInt(DIGIT_CHARS.indexOf(ch));
+  return v;
+}
+function formatValue(value, base) {
+  let v = BigInt(value);
+  if (v === 0n) return "0";
+  const b = BigInt(base);
+  let out = "";
+  while (v > 0n) { out = DIGIT_CHARS[Number(v % b)] + out; v = v / b; }
+  return out;
+}
+function convertValue(str, fromBase, toBase) {
+  const v = parseValue(str, fromBase);
+  if (v === null) return null;
+  return formatValue(v, toBase);
+}
+function answersEqual(userStr, correctStr, base) {
+  const a = parseValue(userStr, base);
+  const b = parseValue(correctStr, base);
+  return a !== null && b !== null && a === b;
+}
+// CORE-END
+
+const BASE_NAMES = { 2: "دودویی (۲)", 8: "هشت‌هشتی (۸)", 10: "دهدهی (۱۰)", 16: "شانزدهی (۱۶)" };
+const BASES = [2, 8, 10, 16];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+function randBelow(maxExclusive) { return Math.floor(Math.random() * maxExclusive); }
+function pickPair(mode) {
+  if (mode && mode !== "random") { const p = mode.split("-"); return [Number(p[0]), Number(p[1])]; }
+  const from = BASES[randBelow(BASES.length)];
+  let to = BASES[randBelow(BASES.length)];
+  while (to === from) to = BASES[randBelow(BASES.length)];
+  return [from, to];
+}
+function makeQuestion(mode, diffKey) {
+  const ranges = { easy: 16, medium: 256, hard: 4096, expert: 65536 };
+  const max = ranges[diffKey] || 256;
+  const value = BigInt(1 + randBelow(max - 1));
+  const pair = pickPair(mode);
+  return { value: value, from: pair[0], to: pair[1], shown: formatValue(value, pair[0]), answer: formatValue(value, pair[1]) };
+}
+
+// --- تب‌ها ---
+document.querySelectorAll("nav.tabs button").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    document.querySelectorAll("nav.tabs button").forEach(function (b) { b.classList.remove("active"); });
+    document.querySelectorAll("section.panel").forEach(function (s) { s.classList.remove("active"); });
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+// --- تمرین تصادفی ---
+const P = { q: null, score: 0, streak: 0, locked: false };
+function pRenderStats() {
+  document.getElementById("p-score").textContent = P.score;
+  document.getElementById("p-streak").textContent = P.streak;
+  document.getElementById("p-best-streak").textContent = store.get("nbc_best_streak", 0);
+  document.getElementById("p-total").textContent = store.get("nbc_total_correct", 0);
+}
+function pNew() {
+  P.q = makeQuestion(document.getElementById("p-mode").value, document.getElementById("p-diff").value);
+  P.locked = false;
+  document.getElementById("p-num").textContent = P.q.shown;
+  document.getElementById("p-arrow").textContent = "از مبنای " + BASE_NAMES[P.q.from] + " به مبنای " + BASE_NAMES[P.q.to];
+  document.getElementById("p-answer").value = "";
+  document.getElementById("p-feedback").textContent = "";
+  document.getElementById("p-feedback").className = "feedback";
+  document.getElementById("p-answer").focus();
+}
+function pCheck() {
+  if (!P.q || P.locked) return;
+  const user = document.getElementById("p-answer").value;
+  const fb = document.getElementById("p-feedback");
+  if (!normalizeInput(user)) { fb.textContent = "اول جوابت را بنویس."; fb.className = "feedback bad"; return; }
+  if (!isValidForBase(user, P.q.to)) {
+    fb.textContent = "این رقم‌ها در مبنای " + BASE_NAMES[P.q.to] + " مجاز نیستند. رقم‌های مجاز: " + ALLOWED[P.q.to].toUpperCase();
+    fb.className = "feedback bad"; return;
+  }
+  if (answersEqual(user, P.q.answer, P.q.to)) {
+    P.score++; P.streak++; P.locked = true;
+    if (P.streak > store.get("nbc_best_streak", 0)) store.set("nbc_best_streak", P.streak);
+    store.set("nbc_total_correct", store.get("nbc_total_correct", 0) + 1);
+    fb.textContent = "درست است. آفرین — سؤال بعدی را بزن.";
+    fb.className = "feedback ok";
+  } else {
+    P.streak = 0;
+    fb.textContent = "غلط شد. یک بار دیگر با روش قدم‌به‌قدم امتحان کن؛ یا «نمایش جواب درست» را بزن.";
+    fb.className = "feedback bad";
+  }
+  pRenderStats();
+}
+document.getElementById("p-check").addEventListener("click", pCheck);
+document.getElementById("p-new").addEventListener("click", pNew);
+document.getElementById("p-reveal").addEventListener("click", function () {
+  if (!P.q) return;
+  const fb = document.getElementById("p-feedback");
+  fb.textContent = "جواب درست: " + P.q.answer + " در مبنای " + BASE_NAMES[P.q.to] + " — رشته‌ی پیاپی صفر شد؛ از سؤال بعد دوباره بسازش.";
+  fb.className = "feedback"; P.streak = 0; P.locked = true; pRenderStats();
+});
+document.getElementById("p-answer").addEventListener("keydown", function (e) { if (e.key === "Enter") { if (P.locked) pNew(); else pCheck(); } });
+document.getElementById("p-diff").addEventListener("change", pNew);
+document.getElementById("p-mode").addEventListener("change", pNew);
+pRenderStats(); pNew();
+
+// --- چالش زمان‌دار ---
+const T = { q: null, running: false, left: 60, correct: 0, wrong: 0, timerId: null };
+function tRenderStats() {
+  document.getElementById("t-correct").textContent = T.correct;
+  document.getElementById("t-wrong").textContent = T.wrong;
+  document.getElementById("t-best").textContent = store.get("nbc_best_timed", 0);
+  document.getElementById("t-rounds").textContent = store.get("nbc_timed_rounds", 0);
+}
+function tNew() {
+  T.q = makeQuestion("random", "medium");
+  document.getElementById("t-num").textContent = T.q.shown;
+  document.getElementById("t-arrow").textContent = "از مبنای " + BASE_NAMES[T.q.from] + " به مبنای " + BASE_NAMES[T.q.to];
+  document.getElementById("t-answer").value = "";
+  document.getElementById("t-answer").focus();
+}
+function tEnd() {
+  T.running = false;
+  clearInterval(T.timerId);
+  document.getElementById("t-answer").disabled = true;
+  document.getElementById("t-check").disabled = true;
+  document.getElementById("t-start").disabled = false;
+  store.set("nbc_timed_rounds", store.get("nbc_timed_rounds", 0) + 1);
+  let msg = "وقت تمام شد! این دور: " + T.correct + " درست و " + T.wrong + " غلط.";
+  if (T.correct > store.get("nbc_best_timed", 0)) { store.set("nbc_best_timed", T.correct); msg += " رکورد جدید زدی!"; }
+  document.getElementById("t-feedback").textContent = msg;
+  document.getElementById("t-feedback").className = "feedback ok";
+  document.getElementById("t-arrow").textContent = "برای دور بعد، دوباره شروع کن";
+  tRenderStats();
+}
+function tCheck() {
+  if (!T.running || !T.q) return;
+  const user = document.getElementById("t-answer").value;
+  const fb = document.getElementById("t-feedback");
+  if (answersEqual(user, T.q.answer, T.q.to)) {
+    T.correct++; fb.textContent = "درست! بعدی…"; fb.className = "feedback ok"; tNew();
+  } else if (normalizeInput(user) && isValidForBase(user, T.q.to)) {
+    T.wrong++; fb.textContent = "غلط — جواب درست " + T.q.answer + " بود. بعدی…"; fb.className = "feedback bad"; tNew();
+  } else {
+    fb.textContent = "جواب را با رقم‌های مجاز مبنای مقصد بنویس."; fb.className = "feedback bad"; return;
+  }
+  tRenderStats();
+}
+document.getElementById("t-start").addEventListener("click", function () {
+  T.running = true; T.left = 60; T.correct = 0; T.wrong = 0;
+  document.getElementById("t-answer").disabled = false;
+  document.getElementById("t-check").disabled = false;
+  document.getElementById("t-start").disabled = true;
+  document.getElementById("t-feedback").textContent = "";
+  const timerEl = document.getElementById("t-timer");
+  timerEl.textContent = T.left; timerEl.classList.remove("low");
+  tNew(); tRenderStats();
+  T.timerId = setInterval(function () {
+    T.left--; timerEl.textContent = T.left;
+    if (T.left <= 10) timerEl.classList.add("low");
+    if (T.left <= 0) tEnd();
+  }, 1000);
+});
+document.getElementById("t-check").addEventListener("click", tCheck);
+document.getElementById("t-answer").addEventListener("keydown", function (e) { if (e.key === "Enter") tCheck(); });
+tRenderStats();
+
+// --- مبدل مستقیم ---
+function cRun() {
+  const base = Number(document.getElementById("c-base").value);
+  const raw = document.getElementById("c-input").value;
+  const err = document.getElementById("c-error");
+  const outs = { 2: document.getElementById("c-out-2"), 8: document.getElementById("c-out-8"), 10: document.getElementById("c-out-10"), 16: document.getElementById("c-out-16") };
+  if (!normalizeInput(raw)) { err.textContent = ""; for (const b of BASES) outs[b].textContent = "—"; return; }
+  if (!isValidForBase(raw, base)) {
+    err.textContent = "ورودی در مبنای " + BASE_NAMES[base] + " معتبر نیست. رقم‌های مجاز این مبنا: " + ALLOWED[base].toUpperCase();
+    for (const b of BASES) outs[b].textContent = "—";
+    return;
+  }
+  err.textContent = "";
+  const v = parseValue(raw, base);
+  for (const b of BASES) outs[b].textContent = formatValue(v, b);
+}
+document.getElementById("c-input").addEventListener("input", cRun);
+document.getElementById("c-base").addEventListener("change", cRun);
+cRun();
+</script>
+</body>
+</html>
